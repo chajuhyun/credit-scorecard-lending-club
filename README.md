@@ -50,20 +50,20 @@
 
 ## 코드 (`credit_scorecard.py`)
 
-원본 노트북 대신, 실습 과정을 단계별로 정리해 둔 글을 바탕으로 9단계를 하나의 스크립트로 다시 구성했어요.
+실습 과정을 정리해 둔 글에 실린 코드 캡처(변수명, `woe_discrete`, `GBIndex`, `WoE_Binning` 클래스 등)를 그대로 옮겨 9단계를 하나의 스크립트로 묶었어요.
 
 | 단계 | 함수 | 출력 |
 |---|---|---|
-| 1~3. 입수, 우불량 정의, 분리·전처리 | `load`, `preprocess` | 학습 기준(날짜 상한 등)을 시험 데이터에 그대로 적용 |
-| 4. 변수 선별 | `screen` | `4_chi2_categorical.csv`, `4_mannwhitney_numeric.csv`, `4_high_corr_pairs.csv` |
-| 5. Fine Classing | `fine_classing` | `5_IV.csv`, `5_woe_plots/` |
-| 6. Coarse Classing | `CoarseBinner`, `coarse_report` | `6_coarse_woe_gbindex.csv` |
-| 7. PD 모델링 | `pd_model` | `7_test_metrics.csv`, `7_confusion_matrix.csv` |
-| 8. 신용평점표 | `scorecard`, `apply_score`, `ks_eval` | `8_scorecard.csv`, `8_ks_cdf.png` |
-| 9. 대출 승인 기준 | `cutoff` | `9_approval_cutoff.csv` |
+| 1~3. 입수, 우불량 정의, 분리·전처리 | `load_data`, `define_good_bad`, `loan_term_convert`, `emp_length_convert`, `date_columns` | 결측 80% 이상 열 삭제, 2020-08-01 기준 경과월 |
+| 4. 변수 선별 | `select_variables`, `col_to_drop` | `4_corr_heatmap.png` (카이제곱·KS·Mann-Whitney 결과는 콘솔) |
+| 5. Fine Classing | `woe_discrete`, `woe_ordered_continuous`, `plot_by_woe` | `5_IV.csv`, `5_woe/` |
+| 6. Coarse Classing | `GBIndex`, `WoE_Binning` | `6_coarse_GBIndex.csv` |
+| 7. PD 모델링 | `pd_modeling` (Pipeline + RepeatedStratifiedKFold 5×3) | `7_metrics.csv`, `7_confusion_matrix.csv`, `7_roc.png` |
+| 8. 신용평점표 | `make_scorecard`, `apply_scorecard` | `8_scorecard.csv`, `8_ks_cdf.png` |
+| 9. 대출 승인 기준 | `set_cutoff` (Youden's J, `n_approved`) | `9_cutoffs.csv` |
 
 ```bash
-pip install pandas numpy scipy scikit-learn matplotlib
+pip install pandas numpy scipy scikit-learn matplotlib seaborn
 
 # Kaggle에서 받은 Lending Club 2015 데이터로 실행
 python credit_scorecard.py loan_2015.csv results
@@ -72,7 +72,7 @@ python credit_scorecard.py loan_2015.csv results
 python credit_scorecard.py --demo results_demo
 ```
 
-데이터는 용량과 라이선스 때문에 레포에 넣지 않았어요. 스크립트에는 "평점표로 더한 점수 = 로짓을 식으로 바꾼 점수" 검사가 들어 있어서, 승인 기준 점수 변환이 맞는지 실행할 때마다 확인해요.
+데이터는 용량과 라이선스 때문에 레포에 넣지 않았어요. `--demo`는 실제 데이터와 같은 열 구조의 가짜 데이터로 전체 흐름이 끝까지 돌아가는지만 확인해요.
 
 ## 참고문헌
 
